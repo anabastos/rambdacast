@@ -1,80 +1,217 @@
 <!doctype html>
 <html lang="pt-br">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>RAMBDACAST</title>
+  <meta name="theme-color" content="#050608" />
+  <meta name="description" content="RAMBDACAST — a live da DJ RAMBDA. Quando tem transmissão no ar, o player toca sozinho." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
   <style>
+    :root {
+      --bg: #050608;
+      --card: #0b0e12;
+      --line: #1c222b;
+      --ink: #eef0f2;
+      --ink-soft: #9aa3ad;
+      --ink-dim: #6a737d;
+      --neon: #95ff77;
+      --pink: #ff5c8a;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; padding: 0; }
+
     body {
-      margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(700px 420px at 50% -10%, rgba(149, 255, 119, .10) 0%, transparent 60%),
+        radial-gradient(600px 380px at 90% 110%, rgba(255, 92, 138, .08) 0%, transparent 60%),
+        #050608;
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      background: #000;
-      color: #eaeaea;
-      font-family: system-ui, sans-serif;
+      gap: clamp(12px, 2.4vh, 22px);
+      padding: clamp(16px, 4vw, 32px);
+      -webkit-font-smoothing: antialiased;
     }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      opacity: .3;
+      background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 3px);
+    }
+
     header {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       text-align: center;
     }
+
     header img {
-      width: 160px;
-      max-width: 40vw;
+      width: clamp(110px, 16vw, 150px);
+      filter: drop-shadow(0 0 26px rgba(149, 255, 119, .28));
     }
-    header h1 {
+
+    h1 {
       margin: 0;
-      font-size: clamp(28px, 6vw, 56px);
-      letter-spacing: 0.1em;
+      font-family: 'Sora', sans-serif;
+      font-size: clamp(22px, 4.2vw, 34px);
+      font-weight: 800;
+      letter-spacing: .16em;
+      line-height: 1;
       color: #fff;
-      font-family: system-ui, sans-serif;
     }
-    header .tagline {
+
+    h1 span { color: var(--neon); }
+
+    .tagline {
       margin: 0;
-      font-size: 13px;
-      letter-spacing: 0.05em;
-      color: #999;
-      text-transform: uppercase;
+      font-family: var(--mono);
+      font-size: clamp(9.5px, 1.6vw, 11px);
+      letter-spacing: .22em;
+      text-transform: lowercase;
+      color: var(--ink-dim);
     }
+
     .socials {
       display: flex;
-      gap: 16px;
-      margin-top: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
     }
+
     .socials a {
-      color: #999;
+      color: var(--ink-soft);
       text-decoration: none;
-      font-size: 13px;
-      border: 1px solid #333;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 4px 12px;
+      padding: 5px 12px;
+      transition: color .16s, border-color .16s, background .16s;
     }
+
     .socials a:hover {
-      color: #fff;
-      border-color: #666;
+      color: #06110a;
+      background: var(--neon);
+      border-color: var(--neon);
     }
-    video {
-      width: min(90vw, 960px);
+
+    .stage {
+      position: relative;
+      width: min(94vw, 960px, calc((100dvh - 300px) * 16 / 9));
       aspect-ratio: 16 / 9;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(149, 255, 119, .07), transparent 62%),
+        #080a0d;
+      box-shadow: 0 30px 80px -50px #000, 0 0 60px -30px rgba(149, 255, 119, .35);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
       background: #000;
     }
-    #status {
-      font-size: 14px;
-      color: #999;
+
+    /* estado sem live: o palco vira um cartaz */
+    .idle {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .idle img {
+      width: clamp(80px, 12vw, 120px);
+      opacity: .5;
+      filter: grayscale(.35);
+    }
+
+    .idle strong {
+      font-family: 'Sora', sans-serif;
+      font-size: clamp(14px, 2.2vw, 18px);
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .idle span {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+
+    .stage.live .idle { display: none; }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 22px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      color: var(--ink-dim);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ink-dim);
+      flex: 0 0 auto;
+    }
+
+    .bar.buscando .dot { animation: pulse 1.4s ease-in-out infinite; }
+    .bar.ao-vivo { color: var(--neon); }
+    .bar.ao-vivo .dot { background: var(--pink); box-shadow: 0 0 12px var(--pink); animation: pulse 1.6s ease-in-out infinite; }
+    .bar.erro { color: var(--pink); }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+    @media (max-height: 620px) {
+      header .socials { display: none; }
+      .stage { width: min(96vw, 720px); }
     }
   </style>
 </head>
+
 <body>
   <header>
     <img src="https://anabastos.me/dj/assets/logo-transparent.png" alt="DJ RAMBDA" />
-    <h1>RAMBDACAST</h1>
+    <h1>RAMBDA<span>CAST</span></h1>
     <p class="tagline">unleashing raw rave energy and euphoric chaos</p>
     <div class="socials">
       <a href="https://wa.me/5511986993010" target="_blank" rel="noopener">WhatsApp</a>
@@ -84,35 +221,65 @@
       <a href="https://www.twitch.tv/naluportello" target="_blank" rel="noopener">Twitch</a>
     </div>
   </header>
-  <video id="player" controls autoplay muted playsinline></video>
-  <div id="status">Procurando live...</div>
+
+  <div class="stage" id="stage">
+    <video id="player" autoplay muted playsinline></video>
+    <div class="idle" id="idle">
+      <img src="https://anabastos.me/dj/assets/logo-transparent.png" alt="" />
+      <strong>fora do ar agora</strong>
+      <span>quando a live começar, o player toca sozinho</span>
+    </div>
+  </div>
+
+  <div class="bar buscando" id="bar">
+    <span class="dot"></span>
+    <span id="status">procurando live…</span>
+  </div>
 
   <script>
-    const video = document.getElementById("player");
-    const statusEl = document.getElementById("status");
+    const video = document.getElementById('player');
+    const stage = document.getElementById('stage');
+    const bar = document.getElementById('bar');
+    const statusEl = document.getElementById('status');
     let hls = null;
     let currentUrl = null;
 
+    function setBar(kind, text) {
+      bar.className = 'bar ' + kind;
+      statusEl.textContent = text;
+    }
+
+    function parar() {
+      if (hls) { hls.destroy(); hls = null; }
+      video.removeAttribute('src');
+      video.load();
+      currentUrl = null;
+      stage.classList.remove('live');
+      video.style.display = 'none';
+    }
+
     async function checkPlayback() {
       try {
-        const res = await fetch("/playback");
+        const res = await fetch('/playback');
         if (!res.ok) {
-          if (hls) { hls.destroy(); hls = null; }
-          video.removeAttribute("src");
-          currentUrl = null;
-          statusEl.textContent = "Nenhuma live ativa no momento.";
+          parar();
+          setBar('', 'nenhuma live no ar agora');
           return;
         }
 
         const data = await res.json();
-        statusEl.textContent = `Ao vivo: ${data.title}`;
+        setBar('ao-vivo', 'ao vivo · ' + (data.title || 'RAMBDACAST'));
+        video.style.display = 'block';
+        video.controls = true;
+        stage.classList.add('live');
 
         if (data.playbackUrl !== currentUrl) {
           currentUrl = data.playbackUrl;
           startPlayback(currentUrl);
         }
       } catch (err) {
-        statusEl.textContent = "Erro ao consultar o servidor.";
+        parar();
+        setBar('erro', 'não consegui falar com o servidor');
       }
     }
 
@@ -126,7 +293,7 @@
         hls = new Hls();
         hls.loadSource(url);
         hls.attachMedia(video);
-      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = url;
       }
     }
@@ -135,4 +302,5 @@
     setInterval(checkPlayback, 5000);
   </script>
 </body>
+
 </html>
