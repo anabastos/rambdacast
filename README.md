@@ -2,6 +2,8 @@
 
 Serviço de ingest de live streaming (RTMP → HLS). Roda como um processo Node.js de longa duração numa VM, que sobe e gerencia o [MediaMTX](https://github.com/bluenviron/mediamtx) como processo filho para receber o stream do OBS via RTMP e servi-lo como HLS para o navegador.
 
+**Assistir à live:** <https://app.portellolabs.co/watch> — player público, toca sozinho quando há transmissão no ar.
+
 ## Documentação
 
 | Documento | Conteúdo |
@@ -128,6 +130,8 @@ Se o OBS não conectar, verifique:
 #### Assistindo a live num navegador
 
 O serviço já expõe uma página de player pronta em `http://<host>:<INGEST_API_PORT>/watch` (ex.: `http://localhost:8081/watch`).
+
+- No deploy atual do NAS ela também está publicada em **<https://app.portellolabs.co/watch>** — é esse o link para mandar pra quem vai assistir.
 
 - A página consulta `GET /playback` (rota **pública**, sem API key) a cada 5s para descobrir se há live ativa e qual o `playbackUrl` atual.
 - Assim que detecta uma live, monta o player com `hls.js` (ou HLS nativo no Safari/iOS) e começa a reproduzir.
